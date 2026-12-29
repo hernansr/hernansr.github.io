@@ -6,14 +6,16 @@ on:
   push:
     branches: ["master"]
 
+  # Validate pull requests targeting the default branch
+  pull_request:
+    branches: ["master"]
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Grant only the permissions needed to read and build the site by default.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -30,8 +32,11 @@ jobs:
   # Build job
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     env:
-      HUGO_VERSION: 0.156.0
+      HUGO_VERSION: 0.173.2
     steps:
       - name: Install Hugo CLI
         run: |
@@ -44,6 +49,20 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+      - name: Configure theme for Dart Sass
+        run: |
+          theme_head="themes/hello-friend-ng/layouts/partials/head.html"
+          theme_main="themes/hello-friend-ng/assets/scss/_main.scss"
+          if ! grep -q '"transpiler" "libsass"' "$theme_head"; then
+            echo "Expected LibSass configuration not found in $theme_head" >&2
+            exit 1
+          fi
+          if ! grep -Fqx '> code {' "$theme_main"; then
+            echo "Expected invalid code selector not found in $theme_main" >&2
+            exit 1
+          fi
+          sed -i 's/"transpiler" "libsass"/"transpiler" "dartsass"/' "$theme_head"
+          sed -i 's/^> code {/:not(pre) > code {/' "$theme_main"
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v4
@@ -66,11 +85,16 @@ jobs:
 
   # Deployment job
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
