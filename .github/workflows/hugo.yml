@@ -31,7 +31,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.156.0
+      HUGO_VERSION: 0.173.2
     steps:
       - name: Install Hugo CLI
         run: |
@@ -44,6 +44,14 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+      - name: Configure theme to use Dart Sass
+        run: |
+          theme_head="themes/hello-friend-ng/layouts/partials/head.html"
+          if ! grep -q '"transpiler" "libsass"' "$theme_head"; then
+            echo "Expected LibSass configuration not found in $theme_head" >&2
+            exit 1
+          fi
+          sed -i 's/"transpiler" "libsass"/"transpiler" "dartsass"/' "$theme_head"
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v4
