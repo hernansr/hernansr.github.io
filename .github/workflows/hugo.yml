@@ -49,14 +49,20 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
-      - name: Configure theme to use Dart Sass
+      - name: Configure theme for Dart Sass
         run: |
           theme_head="themes/hello-friend-ng/layouts/partials/head.html"
+          theme_main="themes/hello-friend-ng/assets/scss/_main.scss"
           if ! grep -q '"transpiler" "libsass"' "$theme_head"; then
             echo "Expected LibSass configuration not found in $theme_head" >&2
             exit 1
           fi
+          if ! grep -Fqx '> code {' "$theme_main"; then
+            echo "Expected invalid code selector not found in $theme_main" >&2
+            exit 1
+          fi
           sed -i 's/"transpiler" "libsass"/"transpiler" "dartsass"/' "$theme_head"
+          sed -i 's/^> code {/:not(pre) > code {/' "$theme_main"
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v4

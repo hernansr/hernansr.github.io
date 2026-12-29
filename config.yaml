@@ -1,5 +1,5 @@
 baseURL: 'https://renteria.me'
-languageCode: 'en-us'
+locale: 'en-US'
 theme: 'hello-friend-ng'
 title: &author 'Hernan Renteria'
 author:
