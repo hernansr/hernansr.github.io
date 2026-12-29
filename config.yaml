@@ -32,7 +32,7 @@ params:
 
   logo:
     logoMark: "[renteria.me]$"
-    logoText: ""
+    logoText: " "
     logoHomeLink: "/"
   portrait:
     path: "https://avatars.githubusercontent.com/u/22222476"
